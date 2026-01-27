@@ -9,10 +9,10 @@ import json
 import logging
 import re
 import urllib
-
-import yaml
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
 import requests
+import yaml
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -22,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
         self.content_disposition = None
         self.profile_web_page_url = None
         self.user_agent = None
-        self.magic_number = 'jynb'  # 记得修改此处幻数
+        self.magic_number = 'devsttwf'  
         super().__init__(*args, **kwargs)
 
     def log_message(self, format, *args):
@@ -32,7 +32,7 @@ class Handler(BaseHTTPRequestHandler):
     @staticmethod
     def parse_query_parameters(path):
         # 解析 URL 中的查询参数
-        from urllib.parse import urlparse, parse_qs
+        from urllib.parse import parse_qs, urlparse
         query = urlparse(path).query
         return parse_qs(query)
 
@@ -512,9 +512,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def run_server(server_class=HTTPServer, handler_class=Handler, port=8000):
-    server_address = ('127.0.0.1', port)
+    server_address = ('0.0.0.0', port)
     httpd = server_class(server_address, handler_class)
-    logging.info(f"Starting HTTP server on port {port}")
+    logging.info(f"Starting HTTP server on 0.0.0.0:{port}")
     httpd.serve_forever()
 
 
