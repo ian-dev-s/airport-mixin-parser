@@ -4,6 +4,7 @@
 # Git repository: https://github.com/InoryS/Clash-Parser-Online
 # Version: 2024-08-17.1
 
+import argparse
 import base64
 import json
 import logging
@@ -314,54 +315,6 @@ class Handler(BaseHTTPRequestHandler):
 
         return raw_url
 
-    def fetch_local_url_txt(self, file_name):
-        """
-        从 txt 文件内读取链接
-        :param file_name: 文件名
-        :return: 解析后的URL
-        :rtype: str
-        """
-        file_path = ["../" + file_name, "./" + file_name]
-
-        for file in file_path:
-            try:
-                with open(file, "r", encoding="utf-8") as opened_file:
-                    url_raw = opened_file.readline().strip()  # 读取第一行，订阅链接
-                    url_type = (
-                        opened_file.readline().strip()
-                    )  # 读取第二行，链接编码类型
-
-                    # 根据第二行的内容选择解码方法
-                    if url_type.lower() in ["base64", "base64-encoded"]:
-                        url = base64.b64decode(url_raw).decode("utf-8")
-                    elif url_type.lower() in [
-                        "urlencode",
-                        "urlencoded",
-                        "url_encode",
-                        "url encode",
-                    ]:
-                        url = urllib.parse.unquote(url_raw)
-                    elif url_type.lower() in ["raw", "default", "normal"]:
-                        url = url_raw
-                    else:
-                        url = self.decode_raw_url(url_raw)
-
-                    if url:
-                        return url
-            except FileNotFoundError:
-                continue  # 尝试下一个文件路径
-            except Exception as error:
-                logging.exception(
-                    f"fetch_local_url_txt: Error in reading {file_name}: {error}"
-                )
-                self.send_error(
-                    500, f"fetch_local_url_txt: Error in reading {file_name}"
-                )
-                break
-
-        logging.exception(f"fetch_local_url_txt: File {file_name} not found")
-        self.send_error(500, f"fetch_local_url_txt: File {file_name} not found")
-
     def fetch_local_url_json(self, file_name, source_name):
         """
         从 json 文件内读取链接
@@ -462,17 +415,14 @@ class Handler(BaseHTTPRequestHandler):
         query_components = self.parse_query_parameters(self.path)
         try:
             source = query_components.get("source", [""])[0]
-            source_split = source.split("-", 2)
+            source_split = source.split("-", 1)
             if len(source_split) == 2 and source_split[0] == self.magic_number:
-                # 如果为 幻数-123 那么就从本地 source.json 中获取名为 123 的链接
                 source_url = self.fetch_local_url_json("source.json", source_split[1])
                 source_yaml = self.fetch_yaml(source_url, "source")
-            elif (
-                source == self.magic_number
-            ):  # 如果为幻数从本地 source.txt 获取第一行链接
-                source_url = self.fetch_local_url_txt("source.txt")
+            elif source == self.magic_number:
+                source_url = self.fetch_local_url_json("source.json", "default")
                 source_yaml = self.fetch_yaml(source_url, "source")
-            else:  # 否则尝试解码 base64
+            else:
                 source_url = base64.b64decode(source).decode()
                 source_yaml = self.fetch_yaml(source_url, "source")
 
@@ -487,7 +437,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             parser = query_components.get("parser", [""])[0]
-            parser_split = parser.split("-", 2)
+            parser_split = parser.split("-", 1)
             if (
                 len(parser_split) == 2 and parser_split[0] == self.magic_number
             ):  # 如果为 幻数-123 那么就从本地读取 parser-123.yaml
@@ -513,7 +463,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             mixin = query_components.get("mixin", [""])[0]
-            mixin_split = mixin.split("-", 2)
+            mixin_split = mixin.split("-", 1)
             if mixin:
                 if (
                     len(mixin_split) == 2 and mixin_split[0] == self.magic_number
@@ -595,7 +545,11 @@ class Handler(BaseHTTPRequestHandler):
             return
 
 
-def run_server(server_class=HTTPServer, handler_class=Handler, port=8000):
+class ReusableHTTPServer(HTTPServer):
+    allow_reuse_address = True
+
+
+def run_server(server_class=ReusableHTTPServer, handler_class=Handler, port=8000):
     server_address = ("0.0.0.0", port)
     httpd = server_class(server_address, handler_class)
     logging.info(f"Starting HTTP server on 0.0.0.0:{port}")
@@ -603,11 +557,13 @@ def run_server(server_class=HTTPServer, handler_class=Handler, port=8000):
 
 
 if __name__ == "__main__":
+    arg_parser = argparse.ArgumentParser()
+    arg_parser.add_argument("--port", type=int, default=8000)
+    args = arg_parser.parse_args()
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     )
 
-    # 由于vercel 原因，不能 global 也不能传递 init 参数
-    # 请自行到 class 内 __init__ 方法的 self.magic_number = 'jynb' 修改 'jynb' 为你想要的值
-    run_server()
+    run_server(port=args.port)

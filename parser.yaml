@@ -2,8 +2,6 @@ yaml:
   prepend-rules:
     - DOMAIN,imap.thetinywebfactory.com,DIRECT
     - DOMAIN,smtp.thetinywebfactory.com,DIRECT
-    - DOMAIN,imap.dev-s.co.za,DIRECT
-    - DOMAIN,smtp.dev-s.co.za,DIRECT
 
     # TUN-mode safety net (works even if domain matching/sniffing is awkward)
     - DST-PORT,993,DIRECT

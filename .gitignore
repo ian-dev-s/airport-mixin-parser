@@ -1,1 +1,17 @@
 source.txt
+source.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+
+# Logs
+*.log
+
+# macOS
+.DS_Store

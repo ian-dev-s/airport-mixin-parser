@@ -27,13 +27,15 @@ sleep 2
 echo ""
 echo "=== Service Status ==="
 if launchctl list | grep -q "com.clashparser"; then
-    echo "✓ Service is running"
+    echo "Service is running"
     launchctl list | grep clashparser
 else
-    echo "✗ Service failed to start"
+    echo "Service failed to start"
     echo "Check logs at: $SCRIPT_DIR/parser.error.log"
 fi
 
+IP=$(ipconfig getifaddr en0 2>/dev/null || echo "localhost")
 echo ""
-echo "Service installed and running on port 8000"
-echo "Access at: http://$(ipconfig getifaddr en0 2>/dev/null || echo "localhost"):8000"
+echo "Endpoints:"
+echo "  Main:   http://$IP:8000/api?source=devsttwf&parser=devsttwf"
+echo "  Router: http://$IP:8000/api?source=devsttwf-router&parser=devsttwf-router"

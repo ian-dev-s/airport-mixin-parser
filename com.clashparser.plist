@@ -7,12 +7,12 @@
     
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/iankirkpatrick/Dev/parser-mixin/Clash-Parser-Online/.venv/bin/python3</string>
-        <string>/Users/iankirkpatrick/Dev/parser-mixin/Clash-Parser-Online/parser.py</string>
+        <string>/Users/iankirkpatrick/dev/source/repo/parser-mixin/Clash-Parser-Online/.venv/bin/python3</string>
+        <string>/Users/iankirkpatrick/dev/source/repo/parser-mixin/Clash-Parser-Online/parser.py</string>
     </array>
-    
+
     <key>WorkingDirectory</key>
-    <string>/Users/iankirkpatrick/Dev/parser-mixin/Clash-Parser-Online</string>
+    <string>/Users/iankirkpatrick/dev/source/repo/parser-mixin/Clash-Parser-Online</string>
     
     <key>RunAtLoad</key>
     <true/>
@@ -21,9 +21,9 @@
     <true/>
     
     <key>StandardOutPath</key>
-    <string>/Users/iankirkpatrick/Dev/parser-mixin/Clash-Parser-Online/parser.log</string>
-    
+    <string>/Users/iankirkpatrick/dev/source/repo/parser-mixin/Clash-Parser-Online/parser.log</string>
+
     <key>StandardErrorPath</key>
-    <string>/Users/iankirkpatrick/Dev/parser-mixin/Clash-Parser-Online/parser.error.log</string>
+    <string>/Users/iankirkpatrick/dev/source/repo/parser-mixin/Clash-Parser-Online/parser.error.log</string>
 </dict>
 </plist>
