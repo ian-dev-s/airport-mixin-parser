@@ -329,14 +329,14 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(file, "r", encoding="utf-8") as opened_file:
                     json_raw = json.load(opened_file)
-                    url_raw = (
-                        json_raw.get("data", {}).get(source_name, {}).get("url")
-                    )  # 订阅链接
-                    url_type = (
-                        json_raw.get("data", {}).get(source_name, {}).get("url_type")
-                    )  # 链接编码类型
+                    source_entry = json_raw.get("data", {}).get(source_name)
+                    if not source_entry:
+                        logging.error(f"Source '{source_name}' not found in {file_name}")
+                        self.send_error(500, f"Source '{source_name}' not found in {file_name}")
+                        return None
+                    url_raw = source_entry.get("url")
+                    url_type = source_entry.get("url_type", "raw")
 
-                    # 根据第二行的内容选择解码方法
                     if url_type.lower() in ["base64", "base64-encoded"]:
                         url = base64.b64decode(url_raw).decode("utf-8")
                     elif url_type.lower() in [
@@ -420,7 +420,7 @@ class Handler(BaseHTTPRequestHandler):
                 source_url = self.fetch_local_url_json("source.json", source_split[1])
                 source_yaml = self.fetch_yaml(source_url, "source")
             elif source == self.magic_number:
-                source_url = self.fetch_local_url_json("source.json", "default")
+                source_url = self.fetch_local_url_json("source.json", "clash-stash")
                 source_yaml = self.fetch_yaml(source_url, "source")
             else:
                 source_url = base64.b64decode(source).decode()
