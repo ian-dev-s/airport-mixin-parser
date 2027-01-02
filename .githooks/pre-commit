@@ -16,11 +16,12 @@ fi
 export BETTERLEAKS_VALIDATE=false BETTERLEAKS_ANALYZE=false
 
 # betterleaks skips some files by default, such as SVG images and lock files. Take that list out of
-# its rules, so every staged file is searched.
+# its rules, so every staged text file is searched. Binary files, such as PNG
+# images, are not: git does not show what is in them.
 config="$(mktemp)" || exit 1
 trap 'rm -f "$config"' EXIT
-betterleaks config show toml | sed "/^prefilter = '''/,/^'''\$/d" > "$config"
-if grep -q '^prefilter' "$config" || ! grep -q '^\[\[rules\]\]' "$config"; then
+if ! betterleaks config show toml | sed "/^prefilter = '''/,/^'''\$/d" > "$config" ||
+  grep -q '^prefilter' "$config" || ! grep -q '^\[\[rules\]\]' "$config"; then
   echo "pre-commit: could not prepare the scan rules, so this commit can't be checked for secrets." >&2
   exit 1
 fi
