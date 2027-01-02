@@ -15,7 +15,17 @@ fi
 
 export BETTERLEAKS_VALIDATE=false BETTERLEAKS_ANALYZE=false
 
-args=(--git-diff --redact --no-banner)
+# betterleaks skips some files by default, such as SVG images and lock files. Take that list out of
+# its rules, so every staged file is searched.
+config="$(mktemp)" || exit 1
+trap 'rm -f "$config"' EXIT
+betterleaks config show toml | sed "/^prefilter = '''/,/^'''\$/d" > "$config"
+if grep -q '^prefilter' "$config" || ! grep -q '^\[\[rules\]\]' "$config"; then
+  echo "pre-commit: could not prepare the scan rules, so this commit can't be checked for secrets." >&2
+  exit 1
+fi
+
+args=(--git-diff --redact --no-banner --config "$config")
 if [ -f .betterleaksignore ]; then args+=(--ignore-file .betterleaksignore); fi
 
 git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
